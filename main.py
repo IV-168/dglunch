@@ -1,5 +1,6 @@
 # 필요한 라이브러리를 불러옵니다.
 import random  # 하트의 위치와 크기를 무작위로 정하기 위해 사용합니다.
+from datetime import datetime, timedelta, timezone  # 현재 한국 시각을 구하기 위해 사용합니다.
 import streamlit as st
 
 # 1. 웹 페이지의 기본 설정(브라우저 탭 제목과 아이콘)을 지정합니다.
@@ -9,13 +10,20 @@ st.set_page_config(
     layout="centered",
 )
 
-# 2. 앱 상단에 제목과 날짜 안내를 표시합니다.
+# 2. 현재 한국 시각(KST, UTC+9)을 구해서 보기 좋게 글자로 만듭니다.
+KST = timezone(timedelta(hours=9))
+now = datetime.now(KST)
+am_pm = "오전" if now.hour < 12 else "오후"
+hour_12 = now.hour % 12 or 12  # 0시나 12시는 12로 표시합니다.
+current_time_str = f"{am_pm} {hour_12}:{now.minute:02d}"
+
+# 3. 앱 상단에 제목, 날짜, 현재 시각을 표시합니다.
 st.title("🍱 두근두근 급식실")
-st.subheader("📅 12월 3일(목) 점심 메뉴")
+st.subheader(f"📅 12월 3일(목) 점심 메뉴  |  ⏰ {current_time_str}")
 st.caption("좋아하는 메뉴 옆의 하트 버튼을 눌러 응원해 주세요!")
 st.divider()  # 보기 좋게 구분선을 그립니다.
 
-# 3. 오늘의 급식 메뉴 이름과 그림 주소를 딕셔너리(사전) 형태로 묶어서 저장합니다.
+# 4. 오늘의 급식 메뉴 이름과 그림 주소를 딕셔너리(사전) 형태로 묶어서 저장합니다.
 # 형태: "메뉴 이름": "그림 주소(URL)"
 MENU_ITEMS = {
     "친환경잡곡밥": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
@@ -27,7 +35,7 @@ MENU_ITEMS = {
     "배추김치": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
 }
 
-# 4. 상태(session_state)를 초기화합니다.
+# 5. 상태(session_state)를 초기화합니다.
 # 스트림릿은 버튼을 누를 때마다 코드가 처음부터 다시 실행되므로,
 # 하트 수와 효과 상태를 st.session_state에 저장해 둡니다.
 if "hearts" not in st.session_state:
@@ -43,7 +51,7 @@ if "last_liked_menu" not in st.session_state:
     st.session_state.last_liked_menu = ""  # 방금 하트를 누른 메뉴 이름
 
 
-# 5. 버튼을 눌렀을 때 실행되는 함수입니다.
+# 6. 버튼을 눌렀을 때 실행되는 함수입니다.
 def add_heart(menu_name):
     st.session_state.hearts[menu_name] += 1
     st.session_state.last_liked_menu = menu_name
@@ -51,7 +59,7 @@ def add_heart(menu_name):
     st.session_state.show_effect = True
 
 
-# 6. 화면 아래에서 하트가 떠오르는 애니메이션을 만드는 함수입니다.
+# 7. 화면 아래에서 하트가 떠오르는 애니메이션을 만드는 함수입니다.
 def show_heart_effect(menu_name, effect_id):
     # 오른쪽 아래에 짧은 알림(토스트 메시지)을 띄웁니다.
     st.toast(f"'{menu_name}'에 하트를 눌렀어요!", icon="💖")
@@ -112,7 +120,7 @@ def show_heart_effect(menu_name, effect_id):
     )
 
 
-# 7. 메뉴 그림, 메뉴 이름, 하트 버튼을 한 줄씩 화면에 출력합니다.
+# 8. 메뉴 그림, 메뉴 이름, 하트 버튼을 한 줄씩 화면에 출력합니다.
 for menu, image_url in MENU_ITEMS.items():
     # 화면을 왼쪽(그림), 가운데(메뉴 이름), 오른쪽(하트 버튼) 3칸으로 나눕니다.
     col_img, col_name, col_btn = st.columns([1, 3, 1.2], vertical_alignment="center")
@@ -138,12 +146,12 @@ for menu, image_url in MENU_ITEMS.items():
             use_container_width=True,
         )
 
-# 8. 하단에 전체 하트 합계를 표시합니다.
+# 9. 하단에 전체 하트 합계를 표시합니다.
 st.divider()
 total_hearts = sum(st.session_state.hearts.values())
 st.info(f"오늘 급식에 모인 총 하트 수: ❤️ {total_hearts}개")
 
-# 9. 방금 하트 버튼을 눌렀다면 하트 효과를 실행하고 상태를 다시 꺼 둡니다.
+# 10. 방금 하트 버튼을 눌렀다면 하트 효과를 실행하고 상태를 다시 꺼 둡니다.
 if st.session_state.show_effect:
     show_heart_effect(st.session_state.last_liked_menu, st.session_state.effect_id)
     st.session_state.show_effect = False
