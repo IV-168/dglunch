@@ -1,4 +1,73 @@
 # Ne Iroha, 'this is 168'
+# import streamlit as st
+# st.title("이해준의 첫 웹앱(?)")
+# st.write("잠깐💥너무✝착해서💦문제인💗'이해준'💔에게💢응원의💟한마디💌부탁드립니다...? 그리고💕제발💖공부🕳좀💫하지💨마라 제발.... tlqkf...")
+
+# streamlit 라이브러리를 st라는 이름으로 불러옵니다.
 import streamlit as st
-st.title("이해준의 첫 웹앱(?)")
-st.write("잠깐💥너무✝착해서💦문제인💗'이해준'💔에게💢응원의💟한마디💌부탁드립니다...? 그리고💕제발💖공부🕳좀💫하지💨마라 제발.... tlqkf...")
+
+# 1. 웹 페이지의 기본 설정(브라우저 탭 제목과 아이콘)을 지정합니다.
+st.set_page_config(
+    page_title="두근두근 급식실",
+    page_icon="🍱",
+    layout="centered",
+)
+
+# 2. 앱 상단에 제목과 날짜 안내를 표시합니다.
+st.title("🍱 두근두근 급식실")
+st.subheader("📅 12월 3일(목) 점심 메뉴")
+st.caption("좋아하는 메뉴 옆의 하트 버튼을 눌러 응원해 주세요!")
+st.divider()  # 보기 좋게 구분선을 그립니다.
+
+# 3. 오늘의 급식 메뉴 목록을 리스트로 만듭니다.
+MENU_LIST = [
+    "친환경잡곡밥",
+    "꿀호떡",
+    "설렁탕",
+    "고등어무조림",
+    "시금치나물",
+    "미트볼데리야끼볶음",
+    "배추김치",
+]
+
+# 4. 각 메뉴의 하트 수를 기억할 공간(session_state)을 초기화합니다.
+# 스트림릿은 버튼을 누를 때마다 코드가 처음부터 다시 실행되므로,
+# 숫자가 0으로 초기화되지 않도록 st.session_state에 저장해 둡니다.
+if "hearts" not in st.session_state:
+    st.session_state.hearts = {menu: 0 for menu in MENU_LIST}
+
+
+# 5. 버튼을 눌렀을 때 해당 메뉴의 하트 수를 1 올려주는 함수입니다.
+def add_heart(menu_name):
+    st.session_state.hearts[menu_name] += 1
+
+
+# 6. 메뉴를 한 줄씩 화면에 출력하고, 오른쪽에 하트 버튼을 배치합니다.
+for menu in MENU_LIST:
+    # 화면을 왼쪽(메뉴 이름)과 오른쪽(하트 버튼) 3:1 비율로 나눕니다.
+    col1, col2 = st.columns([3, 1], vertical_alignment="center")
+
+    with col1:
+        # 메뉴 이름을 글자로 보여 줍니다.
+        st.markdown(f"#### {menu}")
+
+    with col2:
+        # 현재 메뉴의 하트 수를 가져옵니다.
+        heart_count = st.session_state.hearts[menu]
+
+        # 하트 버튼 생성:
+        # - 버튼 글자에 현재 하트 수가 함께 표시됩니다.
+        # - key는 각 버튼을 구분하기 위한 고유 이름입니다.
+        # - on_click으로 버튼을 누르면 add_heart 함수가 실행되도록 연결합니다.
+        st.button(
+            label=f"❤️ {heart_count}",
+            key=f"heart_btn_{menu}",
+            on_click=add_heart,
+            args=(menu,),
+            use_container_width=True,
+        )
+
+# 7. 하단에 전체 하트 합계를 표시합니다.
+st.divider()
+total_hearts = sum(st.session_state.hearts.values())
+st.info(f"오늘 급식에 모인 총 하트 수: ❤️ {total_hearts}개")
