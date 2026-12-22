@@ -13,8 +13,34 @@
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
       --border: #e5e7eb;
+      --controls-bg: #fafafa;
+      --item-bg: #f9fafb;
+      --item-border: #f3f4f6;
+      --calorie-text: #047857;
+      --calorie-bg: #ecfdf5;
+      --calorie-border: #a7f3d0;
       --radius: 16px;
+    }
+
+    /* 크리스마스 테마 변수 */
+    body.christmas-mode {
+      --bg: #0f2419;
+      --card: #fffdf9;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #c62828;
+      --accent-hover: #991b1b;
+      --accent-soft: #fef2f2;
+      --accent-border: #fecaca;
+      --border: #e7dfd5;
+      --controls-bg: #faf5ef;
+      --item-bg: #fffaf3;
+      --item-border: #f3e8d8;
+      --calorie-text: #166534;
+      --calorie-bg: #f0fdf4;
+      --calorie-border: #bbf7d0;
     }
 
     * {
@@ -34,11 +60,36 @@
       align-items: flex-start;
       padding: 32px 16px;
       line-height: 1.5;
+      transition: background-color 0.35s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body.christmas-mode {
+      background: radial-gradient(circle at top, #1b4332 0%, #0d1f17 70%, #08140f 100%);
+    }
+
+    /* 눈 내리는 캔버스 */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    body.christmas-mode #snowCanvas {
+      opacity: 1;
     }
 
     .container {
       width: 100%;
       max-width: 480px;
+      position: relative;
+      z-index: 1;
     }
 
     .card {
@@ -47,11 +98,94 @@
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
       border: 1px solid var(--border);
       overflow: hidden;
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body.christmas-mode .card {
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 꼬마전구 장식 (크리스마스 모드에서만 표시) */
+    .fairy-lights {
+      display: none;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 16px 10px;
+      background: #143625;
+      border-bottom: 2px solid #d97706;
+      position: relative;
+    }
+
+    body.christmas-mode .fairy-lights {
+      display: flex;
+    }
+
+    .fairy-lights::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 45% 45%;
+      position: relative;
+      z-index: 1;
+      animation: twinkle 1.8s infinite alternate;
+    }
+
+    .bulb:nth-child(4n + 1) {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation-delay: 0s;
+    }
+
+    .bulb:nth-child(4n + 2) {
+      background: #facc15;
+      box-shadow: 0 0 10px #facc15;
+      animation-delay: 0.45s;
+    }
+
+    .bulb:nth-child(4n + 3) {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation-delay: 0.9s;
+    }
+
+    .bulb:nth-child(4n) {
+      background: #60a5fa;
+      box-shadow: 0 0 10px #60a5fa;
+      animation-delay: 1.35s;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.06); }
     }
 
     .header {
       padding: 24px 24px 20px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .header-left {
+      min-width: 0;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
     .badge {
@@ -62,7 +196,22 @@
       background: var(--accent-soft);
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .dday-badge {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    body.christmas-mode .dday-badge {
+      display: inline-block;
     }
 
     .title {
@@ -71,13 +220,50 @@
       letter-spacing: -0.02em;
     }
 
+    /* 크리스마스 모드 토글 버튼 */
+    .xmas-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .xmas-toggle:hover {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    body.christmas-mode .xmas-toggle {
+      background: #c62828;
+      border-color: #c62828;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(198, 40, 40, 0.35);
+    }
+
+    body.christmas-mode .xmas-toggle:hover {
+      background: #991b1b;
+      border-color: #991b1b;
+    }
+
     .date-controls {
       display: flex;
       align-items: center;
       gap: 8px;
       padding: 16px 24px;
-      background: #fafafa;
+      background: var(--controls-bg);
       border-bottom: 1px solid var(--border);
+      transition: background-color 0.3s ease;
     }
 
     .btn {
@@ -104,14 +290,13 @@
 
     .btn-today {
       color: var(--accent);
-      border-color: #bfdbfe;
+      border-color: var(--accent-border);
       background: var(--accent-soft);
       white-space: nowrap;
     }
 
     .btn-today:hover {
-      background: #dbeafe;
-      border-color: #93c5fd;
+      filter: brightness(0.96);
     }
 
     .date-input {
@@ -129,7 +314,7 @@
     }
 
     .date-input:focus {
-      outline: 2px solid #93c5fd;
+      outline: 2px solid var(--accent-border);
       border-color: var(--accent);
     }
 
@@ -155,9 +340,9 @@
     .calorie-pill {
       font-size: 13px;
       font-weight: 600;
-      color: #047857;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
+      color: var(--calorie-text);
+      background: var(--calorie-bg);
+      border: 1px solid var(--calorie-border);
       padding: 4px 10px;
       border-radius: 999px;
     }
@@ -171,11 +356,34 @@
 
     .menu-item {
       padding: 12px 14px;
-      background: #f9fafb;
-      border: 1px solid #f3f4f6;
+      background: var(--item-bg);
+      border: 1px solid var(--item-border);
       border-radius: 10px;
       font-size: 15px;
       font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.25s, border-color 0.25s;
+    }
+
+    /* 크리스마스 모드 특식 강조 */
+    body.christmas-mode .menu-item.special-menu {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    .special-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .status-box {
@@ -228,15 +436,49 @@
       margin-top: 14px;
       font-size: 12px;
       color: var(--muted);
+      transition: color 0.3s ease;
+    }
+
+    body.christmas-mode .footer {
+      color: rgba(255, 255, 255, 0.72);
     }
   </style>
 </head>
 <body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
   <main class="container">
     <section class="card" aria-label="당곡고등학교 급식 정보">
+      <div class="fairy-lights" aria-hidden="true">
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+      </div>
+
       <header class="header">
-        <span class="badge">중식 · 점심 급식</span>
-        <h1 class="title">당곡고등학교 급식</h1>
+        <div class="header-left">
+          <div class="badges">
+            <span class="badge">중식 · 점심 급식</span>
+            <span id="ddayBadge" class="dday-badge"></span>
+          </div>
+          <h1 class="title">당곡고등학교 급식</h1>
+        </div>
+        <button
+          type="button"
+          id="xmasToggle"
+          class="xmas-toggle"
+          aria-pressed="false"
+          title="크리스마스 모드 켜기/끄기"
+        >
+          🎄 OFF
+        </button>
       </header>
 
       <div class="date-controls">
@@ -257,14 +499,24 @@
     const OFFICE_CODE = "B10";      // 서울시교육청
     const SCHOOL_CODE = "7010073";  // 당곡고등학교
     const MEAL_CODE = "2";          // 중식
+    const XMAS_STORAGE_KEY = "danggok_meal_xmas_mode";
+    const SPECIAL_KEYWORDS = [
+      "케이크", "케익", "치킨", "스테이크", "초코", "쿠키",
+      "스파게티", "파스타", "피자", "돈까스", "돈가스", "아이스크림", "와플"
+    ];
 
     const datePicker = document.getElementById("datePicker");
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
     const todayBtn = document.getElementById("todayBtn");
+    const xmasToggle = document.getElementById("xmasToggle");
+    const ddayBadge = document.getElementById("ddayBadge");
     const contentEl = document.getElementById("content");
+    const snowCanvas = document.getElementById("snowCanvas");
+    const snowCtx = snowCanvas.getContext("2d");
 
     let currentController = null;
+    let lastState = null;
 
     // 한국 시간(Asia/Seoul) 기준 오늘 날짜(YYYY-MM-DD) 반환
     function getKstTodayString() {
@@ -281,6 +533,18 @@
       return `${year}-${month}-${day}`;
     }
 
+    // 크리스마스 D-Day 문구 계산
+    function getChristmasDdayText() {
+      const [y, m, d] = getKstTodayString().split("-").map(Number);
+      const todayUtc = Date.UTC(y, m - 1, d);
+      let xmasUtc = Date.UTC(y, 11, 25);
+      if (todayUtc > xmasUtc) {
+        xmasUtc = Date.UTC(y + 1, 11, 25);
+      }
+      const diffDays = Math.round((xmasUtc - todayUtc) / 86400000);
+      return diffDays === 0 ? "메리 크리스마스! 🎅" : `크리스마스 D-${diffDays} 🎄`;
+    }
+
     // 날짜(YYYY-MM-DD)에 일수 더하기/빼기
     function shiftDate(dateStr, deltaDays) {
       const [y, m, d] = dateStr.split("-").map(Number);
@@ -291,7 +555,7 @@
       return `${ny}-${nm}-${nd}`;
     }
 
-    // 화면 표시용 날짜 포맷 (예: 2026년 12월 22일 (화))
+    // 화면 표시용 날짜 포맷
     function formatKoreanDate(dateStr) {
       const [y, m, d] = dateStr.split("-").map(Number);
       const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
@@ -308,7 +572,14 @@
         .filter(Boolean);
     }
 
-    // HTML 이스케이프
+    function isSpecialMenu(menuName) {
+      return SPECIAL_KEYWORDS.some((keyword) => menuName.includes(keyword));
+    }
+
+    function isChristmasMode() {
+      return document.body.classList.contains("christmas-mode");
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -319,6 +590,7 @@
     }
 
     function renderLoading(dateStr) {
+      lastState = { type: "loading", dateStr };
       contentEl.innerHTML = `
         <div class="date-heading">
           <span class="date-label">${formatKoreanDate(dateStr)}</span>
@@ -331,8 +603,16 @@
     }
 
     function renderMeal(dateStr, menus, calInfo) {
+      lastState = { type: "meal", dateStr, menus, calInfo };
+      const xmas = isChristmasMode();
+
       const listHtml = menus
-        .map((menu) => `<li class="menu-item">${escapeHtml(menu)}</li>`)
+        .map((menu) => {
+          const special = xmas && isSpecialMenu(menu);
+          const itemClass = special ? "menu-item special-menu" : "menu-item";
+          const tagHtml = special ? `<span class="special-tag">🎄 특식</span>` : "";
+          return `<li class="${itemClass}"><span>${escapeHtml(menu)}</span>${tagHtml}</li>`;
+        })
         .join("");
 
       const calorieHtml = calInfo
@@ -349,18 +629,30 @@
     }
 
     function renderEmpty(dateStr) {
+      lastState = { type: "empty", dateStr };
+      const isDec25 = dateStr.endsWith("-12-25");
+      const title =
+        isChristmasMode() && isDec25
+          ? "메리 크리스마스! 🎅🎁"
+          : "급식 정보가 없습니다";
+      const desc =
+        isChristmasMode() && isDec25
+          ? "오늘은 즐거운 성탄절이에요. 따뜻한 하루 보내세요!"
+          : "주말, 공휴일, 방학이거나 식단이 아직 등록되지 않았습니다.";
+
       contentEl.innerHTML = `
         <div class="date-heading">
           <span class="date-label">${formatKoreanDate(dateStr)}</span>
         </div>
         <div class="status-box">
-          <p class="status-title">급식 정보가 없습니다</p>
-          <p class="status-desc">주말, 공휴일, 방학이거나 식단이 아직 등록되지 않았습니다.</p>
+          <p class="status-title">${title}</p>
+          <p class="status-desc">${desc}</p>
         </div>
       `;
     }
 
     function renderError(dateStr, message) {
+      lastState = { type: "error", dateStr, message };
       contentEl.innerHTML = `
         <div class="date-heading">
           <span class="date-label">${formatKoreanDate(dateStr)}</span>
@@ -374,6 +666,15 @@
       document.getElementById("retryBtn").addEventListener("click", () => {
         loadMeal(dateStr);
       });
+    }
+
+    function rerenderCurrentState() {
+      if (!lastState) return;
+      if (lastState.type === "meal") {
+        renderMeal(lastState.dateStr, lastState.menus, lastState.calInfo);
+      } else if (lastState.type === "empty") {
+        renderEmpty(lastState.dateStr);
+      }
     }
 
     async function loadMeal(dateStr) {
@@ -406,7 +707,6 @@
 
         const data = await res.json();
 
-        // 급식 데이터가 없는 경우 (INFO-200)
         if (!data.mealServiceDietInfo) {
           if (data.RESULT && data.RESULT.CODE === "INFO-200") {
             renderEmpty(dateStr);
@@ -443,6 +743,96 @@
       loadMeal(dateStr);
     }
 
+    // --- 눈 내리는 효과 (크리스마스 모드 ON일 때만 실행) ---
+    let snowAnimId = null;
+    let snowflakes = [];
+
+    function resizeSnowCanvas() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function initSnowflakes() {
+      const count = Math.min(80, Math.floor(window.innerWidth / 14));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.5 + 1,
+        speedY: Math.random() * 1.1 + 0.4,
+        speedX: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.6 + 0.3
+      }));
+    }
+
+    function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+      for (const flake of snowflakes) {
+        snowCtx.beginPath();
+        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+        snowCtx.fill();
+
+        flake.y += flake.speedY;
+        flake.x += flake.speedX;
+
+        if (flake.y > snowCanvas.height + flake.r) {
+          flake.y = -flake.r;
+          flake.x = Math.random() * snowCanvas.width;
+        }
+        if (flake.x > snowCanvas.width + flake.r) flake.x = -flake.r;
+        if (flake.x < -flake.r) flake.x = snowCanvas.width + flake.r;
+      }
+
+      snowAnimId = requestAnimationFrame(drawSnow);
+    }
+
+    function startSnow() {
+      if (snowAnimId) return;
+      resizeSnowCanvas();
+      initSnowflakes();
+      drawSnow();
+    }
+
+    function stopSnow() {
+      if (snowAnimId) {
+        cancelAnimationFrame(snowAnimId);
+        snowAnimId = null;
+      }
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    }
+
+    window.addEventListener("resize", () => {
+      if (isChristmasMode()) {
+        resizeSnowCanvas();
+        initSnowflakes();
+      }
+    });
+
+    // --- 크리스마스 모드 ON/OFF 제어 ---
+    function setChristmasMode(enabled) {
+      document.body.classList.toggle("christmas-mode", enabled);
+      xmasToggle.setAttribute("aria-pressed", String(enabled));
+      xmasToggle.textContent = enabled ? "🎄 ON" : "🎄 OFF";
+
+      if (enabled) {
+        ddayBadge.textContent = getChristmasDdayText();
+        startSnow();
+      } else {
+        stopSnow();
+      }
+
+      try {
+        localStorage.setItem(XMAS_STORAGE_KEY, enabled ? "1" : "0");
+      } catch (_) {}
+
+      rerenderCurrentState();
+    }
+
+    xmasToggle.addEventListener("click", () => {
+      setChristmasMode(!isChristmasMode());
+    });
+
     datePicker.addEventListener("change", (e) => {
       if (e.target.value) loadMeal(e.target.value);
     });
@@ -459,7 +849,13 @@
       selectDate(getKstTodayString());
     });
 
-    // 초기 실행: 한국 시간 기준 오늘 급식 표시
+    // 저장된 테마 상태 복원 후 오늘 급식 불러오기
+    let savedXmas = false;
+    try {
+      savedXmas = localStorage.getItem(XMAS_STORAGE_KEY) === "1";
+    } catch (_) {}
+
+    setChristmasMode(savedXmas);
     selectDate(getKstTodayString());
   </script>
 </body>
