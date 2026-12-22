@@ -136,6 +136,17 @@
       opacity: 1;
     }
 
+    /* 클릭 시 생성되는 오너먼트 파티클 */
+    .click-ornament {
+      position: fixed;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      z-index: 9999;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+    }
+
     .container {
       width: 100%;
       max-width: 480px;
@@ -540,7 +551,6 @@
 
       <!-- 왼쪽 배경 전나무 실루엣들 -->
       <g opacity="0.88">
-        <!-- 작은 나무 -->
         <rect x="78" y="720" width="16" height="45" rx="3" fill="#4a2c1d" />
         <polygon points="86,580 34,670 138,670" fill="#14532d" />
         <polygon points="86,625 24,730 148,730" fill="#0f3d24" />
@@ -550,9 +560,7 @@
         <polygon points="210,390 128,530 292,530" fill="url(#treeGreen)" />
         <polygon points="210,465 104,630 316,630" fill="url(#treeGreen)" />
         <polygon points="210,550 82,730 338,730" fill="url(#treeGreen)" />
-        <!-- 트리 위 별 -->
         <polygon class="star-glow" points="210,356 218,376 240,376 222,389 229,410 210,397 191,410 198,389 180,376 202,376" fill="#facc15" />
-        <!-- 오너먼트 -->
         <circle class="ornament-glow" cx="190" cy="485" r="7" fill="#ef4444" />
         <circle class="ornament-glow delay-1" cx="236" cy="510" r="6" fill="#facc15" />
         <circle class="ornament-glow delay-2" cx="165" cy="585" r="7" fill="#60a5fa" />
@@ -570,15 +578,12 @@
         <polygon points="1213,405 1088,595 1338,595" fill="url(#treeGreen)" />
         <polygon points="1213,505 1058,720 1368,720" fill="url(#treeGreen)" />
 
-        <!-- 트리 꼭대기 별 -->
         <polygon class="star-glow" points="1213,280 1223,305 1250,305 1228,321 1236,346 1213,330 1190,346 1198,321 1176,305 1203,305" fill="#fde047" />
 
-        <!-- 가랜드 곡선 -->
         <path d="M1152 455 Q 1213 488 1274 455" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="6 6" opacity="0.85" />
         <path d="M1120 565 Q 1213 608 1306 565" fill="none" stroke="#fde047" stroke-width="3.5" stroke-dasharray="7 7" opacity="0.85" />
         <path d="M1088 680 Q 1213 730 1338 680" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="8 8" opacity="0.85" />
 
-        <!-- 오너먼트 -->
         <circle class="ornament-glow" cx="1185" cy="430" r="8" fill="#ef4444" />
         <circle class="ornament-glow delay-1" cx="1240" cy="450" r="7" fill="#60a5fa" />
         <circle class="ornament-glow delay-2" cx="1158" cy="535" r="8" fill="#facc15" />
@@ -589,7 +594,6 @@
         <circle class="ornament-glow delay-1" cx="1264" cy="655" r="9" fill="#ef4444" />
         <circle class="ornament-glow delay-2" cx="1312" cy="672" r="7" fill="#facc15" />
 
-        <!-- 트리 아래 선물 상자 -->
         <rect x="1128" y="732" width="46" height="38" rx="4" fill="#dc2626" />
         <rect x="1147" y="732" width="8" height="38" fill="#facc15" />
         <rect x="1128" y="747" width="46" height="8" fill="#facc15" />
@@ -966,6 +970,89 @@
         resizeSnowCanvas();
         initSnowflakes();
       }
+    });
+
+    // --- 클릭 시 크리스마스 오너먼트 생성 효과 ---
+    const ORNAMENT_COLORS = [
+      { main: "#dc2626", stripe: "#fca5a5" }, // 레드
+      { main: "#16a34a", stripe: "#86efac" }, // 그린
+      { main: "#eab308", stripe: "#fef08a" }, // 골드
+      { main: "#2563eb", stripe: "#93c5fd" }, // 블루
+      { main: "#ec4899", stripe: "#fbcfe8" }  // 로즈
+    ];
+
+    function buildBaubleSvg(color, size) {
+      return `
+        <svg width="${size}" height="${Math.round(size * 1.18)}" viewBox="0 0 32 38" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="4.5" r="3" fill="none" stroke="#facc15" stroke-width="2" />
+          <rect x="12" y="6.5" width="8" height="4.5" rx="1.5" fill="#eab308" />
+          <circle cx="16" cy="22" r="12.5" fill="${color.main}" />
+          <path d="M5.5 22 Q 16 27 26.5 22" fill="none" stroke="${color.stripe}" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+          <ellipse cx="11.5" cy="17" rx="3" ry="4.5" transform="rotate(-25 11.5 17)" fill="#ffffff" opacity="0.45" />
+        </svg>
+      `;
+    }
+
+    function buildStarSvg(size) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="16,2 20,11.5 30,12.2 22.4,18.8 24.8,29 16,23.5 7.2,29 9.6,18.8 2,12.2 12,11.5" fill="#facc15" stroke="#fef08a" stroke-width="1.2" />
+        </svg>
+      `;
+    }
+
+    function spawnOrnamentBurst(x, y) {
+      const count = 4; // 클릭당 생성 개수
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "click-ornament";
+        el.setAttribute("aria-hidden", "true");
+
+        const isStar = i === count - 1;
+        const size = i === 0 ? 28 : Math.floor(Math.random() * 9) + 16;
+        const color = ORNAMENT_COLORS[Math.floor(Math.random() * ORNAMENT_COLORS.length)];
+        el.innerHTML = isStar ? buildStarSvg(size) : buildBaubleSvg(color, size);
+
+        document.body.appendChild(el);
+
+        const offsetX = (Math.random() - 0.5) * 110;
+        const peakY = -(Math.random() * 48 + 26);
+        const endY = Math.random() * 55 + 45;
+        const spin = (Math.random() - 0.5) * 90;
+        const duration = Math.floor(Math.random() * 300) + 750;
+        const startX = x - size / 2;
+        const startY = y - size / 2;
+
+        const anim = el.animate(
+          [
+            {
+              transform: `translate3d(${startX}px, ${startY}px, 0) scale(0.35) rotate(0deg)`,
+              opacity: 1
+            },
+            {
+              transform: `translate3d(${startX + offsetX * 0.55}px, ${startY + peakY}px, 0) scale(1.08) rotate(${spin * 0.5}deg)`,
+              opacity: 1,
+              offset: 0.42
+            },
+            {
+              transform: `translate3d(${startX + offsetX}px, ${startY + endY}px, 0) scale(0.75) rotate(${spin}deg)`,
+              opacity: 0
+            }
+          ],
+          {
+            duration,
+            easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
+            fill: "forwards"
+          }
+        );
+
+        anim.onfinish = () => el.remove();
+      }
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      spawnOrnamentBurst(e.clientX, e.clientY);
     });
 
     // --- 크리스마스 모드 ON/OFF 제어 ---
