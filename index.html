@@ -26,8 +26,8 @@
 
     /* 크리스마스 테마 변수 */
     body.christmas-mode {
-      --bg: #0f2419;
-      --card: #fffdf9;
+      --bg: #0b1d15;
+      --card: rgba(255, 253, 249, 0.96);
       --text: #1f2937;
       --muted: #6b7280;
       --accent: #c62828;
@@ -58,7 +58,7 @@
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 32px 16px;
+      padding: 32px 16px 80px;
       line-height: 1.5;
       transition: background-color 0.35s ease;
       position: relative;
@@ -66,7 +66,58 @@
     }
 
     body.christmas-mode {
-      background: radial-gradient(circle at top, #1b4332 0%, #0d1f17 70%, #08140f 100%);
+      background: linear-gradient(180deg, #071422 0%, #0d2436 45%, #123326 100%);
+    }
+
+    /* 크리스마스 트리 SVG 배경 */
+    .xmas-scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      overflow: hidden;
+    }
+
+    body.christmas-mode .xmas-scene {
+      opacity: 1;
+    }
+
+    .xmas-scene svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ornament-glow {
+      animation: ornamentTwinkle 2.2s ease-in-out infinite alternate;
+    }
+
+    .ornament-glow.delay-1 {
+      animation-delay: 0.6s;
+    }
+
+    .ornament-glow.delay-2 {
+      animation-delay: 1.2s;
+    }
+
+    .star-glow {
+      animation: starPulse 2.6s ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes ornamentTwinkle {
+      0% { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes starPulse {
+      0% { opacity: 0.8; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.08); }
     }
 
     /* 눈 내리는 캔버스 */
@@ -76,7 +127,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 0;
+      z-index: 1;
       opacity: 0;
       transition: opacity 0.4s ease;
     }
@@ -89,7 +140,7 @@
       width: 100%;
       max-width: 480px;
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
 
     .card {
@@ -98,11 +149,12 @@
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
       border: 1px solid var(--border);
       overflow: hidden;
+      backdrop-filter: blur(6px);
       transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
     body.christmas-mode .card {
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
     }
 
     /* 꼬마전구 장식 (크리스마스 모드에서만 표시) */
@@ -440,11 +492,118 @@
     }
 
     body.christmas-mode .footer {
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(255, 255, 255, 0.82);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     }
   </style>
 </head>
 <body>
+  <!-- 크리스마스 트리 배경 (크리스마스 모드 ON 시 표시) -->
+  <div class="xmas-scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95" />
+          <stop offset="45%" stop-color="#fef08a" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="snowHillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.18" />
+        </linearGradient>
+        <linearGradient id="snowHillFront" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.92" />
+          <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.96" />
+        </linearGradient>
+        <linearGradient id="treeGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#1f6f43" />
+          <stop offset="100%" stop-color="#0f3d24" />
+        </linearGradient>
+      </defs>
+
+      <!-- 밤하늘 별과 달 -->
+      <circle cx="1220" cy="145" r="95" fill="url(#moonGlow)" />
+      <circle cx="1220" cy="145" r="34" fill="#fef9c3" />
+      <g fill="#ffffff" opacity="0.75">
+        <circle cx="140" cy="110" r="2" />
+        <circle cx="290" cy="70" r="1.5" />
+        <circle cx="430" cy="150" r="2.2" />
+        <circle cx="620" cy="85" r="1.5" />
+        <circle cx="880" cy="95" r="2" />
+        <circle cx="1040" cy="160" r="1.8" />
+        <circle cx="1340" cy="230" r="2" />
+        <circle cx="195" cy="240" r="1.6" />
+      </g>
+
+      <!-- 뒤쪽 눈 언덕 -->
+      <path d="M0 720 Q 360 630 760 700 T 1440 670 L 1440 900 L 0 900 Z" fill="url(#snowHillBack)" />
+
+      <!-- 왼쪽 배경 전나무 실루엣들 -->
+      <g opacity="0.88">
+        <!-- 작은 나무 -->
+        <rect x="78" y="720" width="16" height="45" rx="3" fill="#4a2c1d" />
+        <polygon points="86,580 34,670 138,670" fill="#14532d" />
+        <polygon points="86,625 24,730 148,730" fill="#0f3d24" />
+
+        <!-- 왼쪽 메인 크리스마스 트리 -->
+        <rect x="196" y="710" width="28" height="70" rx="4" fill="#5c3420" />
+        <polygon points="210,390 128,530 292,530" fill="url(#treeGreen)" />
+        <polygon points="210,465 104,630 316,630" fill="url(#treeGreen)" />
+        <polygon points="210,550 82,730 338,730" fill="url(#treeGreen)" />
+        <!-- 트리 위 별 -->
+        <polygon class="star-glow" points="210,356 218,376 240,376 222,389 229,410 210,397 191,410 198,389 180,376 202,376" fill="#facc15" />
+        <!-- 오너먼트 -->
+        <circle class="ornament-glow" cx="190" cy="485" r="7" fill="#ef4444" />
+        <circle class="ornament-glow delay-1" cx="236" cy="510" r="6" fill="#facc15" />
+        <circle class="ornament-glow delay-2" cx="165" cy="585" r="7" fill="#60a5fa" />
+        <circle class="ornament-glow" cx="222" cy="598" r="8" fill="#ef4444" />
+        <circle class="ornament-glow delay-1" cx="268" cy="610" r="6" fill="#facc15" />
+        <circle class="ornament-glow delay-2" cx="145" cy="685" r="8" fill="#facc15" />
+        <circle class="ornament-glow" cx="205" cy="695" r="7" fill="#60a5fa" />
+        <circle class="ornament-glow delay-1" cx="275" cy="690" r="8" fill="#ef4444" />
+      </g>
+
+      <!-- 오른쪽 큰 크리스마스 트리 -->
+      <g>
+        <rect x="1196" y="700" width="34" height="85" rx="5" fill="#5c3420" />
+        <polygon points="1213,320 1118,480 1308,480" fill="url(#treeGreen)" />
+        <polygon points="1213,405 1088,595 1338,595" fill="url(#treeGreen)" />
+        <polygon points="1213,505 1058,720 1368,720" fill="url(#treeGreen)" />
+
+        <!-- 트리 꼭대기 별 -->
+        <polygon class="star-glow" points="1213,280 1223,305 1250,305 1228,321 1236,346 1213,330 1190,346 1198,321 1176,305 1203,305" fill="#fde047" />
+
+        <!-- 가랜드 곡선 -->
+        <path d="M1152 455 Q 1213 488 1274 455" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="6 6" opacity="0.85" />
+        <path d="M1120 565 Q 1213 608 1306 565" fill="none" stroke="#fde047" stroke-width="3.5" stroke-dasharray="7 7" opacity="0.85" />
+        <path d="M1088 680 Q 1213 730 1338 680" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="8 8" opacity="0.85" />
+
+        <!-- 오너먼트 -->
+        <circle class="ornament-glow" cx="1185" cy="430" r="8" fill="#ef4444" />
+        <circle class="ornament-glow delay-1" cx="1240" cy="450" r="7" fill="#60a5fa" />
+        <circle class="ornament-glow delay-2" cx="1158" cy="535" r="8" fill="#facc15" />
+        <circle class="ornament-glow" cx="1220" cy="552" r="9" fill="#ef4444" />
+        <circle class="ornament-glow delay-1" cx="1276" cy="542" r="7" fill="#f472b6" />
+        <circle class="ornament-glow delay-2" cx="1132" cy="650" r="9" fill="#60a5fa" />
+        <circle class="ornament-glow" cx="1198" cy="665" r="8" fill="#facc15" />
+        <circle class="ornament-glow delay-1" cx="1264" cy="655" r="9" fill="#ef4444" />
+        <circle class="ornament-glow delay-2" cx="1312" cy="672" r="7" fill="#facc15" />
+
+        <!-- 트리 아래 선물 상자 -->
+        <rect x="1128" y="732" width="46" height="38" rx="4" fill="#dc2626" />
+        <rect x="1147" y="732" width="8" height="38" fill="#facc15" />
+        <rect x="1128" y="747" width="46" height="8" fill="#facc15" />
+
+        <rect x="1248" y="740" width="40" height="32" rx="4" fill="#2563eb" />
+        <rect x="1264" y="740" width="7" height="32" fill="#f8fafc" />
+        <rect x="1248" y="753" width="40" height="7" fill="#f8fafc" />
+      </g>
+
+      <!-- 앞쪽 눈 언덕 -->
+      <path d="M0 780 Q 380 725 740 775 T 1440 755 L 1440 900 L 0 900 Z" fill="url(#snowHillFront)" />
+    </svg>
+  </div>
+
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
   <main class="container">
