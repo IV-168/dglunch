@@ -277,6 +277,102 @@
       margin-bottom: 16px;
     }
 
+    /* 마음의 온도 (크리스마스 모드에서만 표시) */
+    .temp-box {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+    }
+
+    body.christmas-mode .temp-box {
+      display: block;
+    }
+
+    .temp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .temp-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #991b1b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .temp-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: #c62828;
+      transition: transform 0.15s ease;
+    }
+
+    .temp-value.bump {
+      transform: scale(1.18);
+    }
+
+    .temp-track {
+      width: 100%;
+      height: 12px;
+      background: #fee2e2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .temp-fill {
+      height: 100%;
+      width: 36.5%;
+      background: linear-gradient(90deg, #f59e0b 0%, #ef4444 60%, #b91c1c 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .temp-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .temp-msg {
+      font-size: 13px;
+      color: #7f1d1d;
+      font-weight: 500;
+    }
+
+    .temp-btn {
+      appearance: none;
+      border: none;
+      background: #c62828;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(198, 40, 40, 0.28);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .temp-btn:hover {
+      background: #991b1b;
+    }
+
+    .temp-btn:active {
+      transform: scale(0.95);
+    }
+
     #menus {
       display: flex;
       flex-direction: column;
@@ -474,6 +570,22 @@
 
       <div class="content">
         <p id="info">오늘 메뉴를 불러오는 중…</p>
+
+        <!-- 마음의 온도 (크리스마스 모드에서만 표시) -->
+        <div class="temp-box" aria-label="급식 마음의 온도">
+          <div class="temp-top">
+            <span class="temp-title">🌡️ 오늘 급식 마음의 온도</span>
+            <span id="tempValue" class="temp-value">36.5°C</span>
+          </div>
+          <div class="temp-track">
+            <div id="tempFill" class="temp-fill"></div>
+          </div>
+          <div class="temp-bottom">
+            <span id="tempMsg" class="temp-msg">버튼을 눌러 급식에 대한 호감을 표현해 보세요!</span>
+            <button type="button" id="tempUpBtn" class="temp-btn">🔥 온도 올리기 (+1°C)</button>
+          </div>
+        </div>
+
         <div id="menus"></div>
       </div>
     </section>
@@ -533,6 +645,7 @@
 
     // --- 크리스마스 모드 관련 설정 ---
     const XMAS_STORAGE_KEY = "dugeun_meal_xmas_mode";
+    const TEMP_STORAGE_PREFIX = "dugeun_meal_heart_temp_";
     const SPECIAL_KEYWORDS = [
       "케이크", "케익", "치킨", "스테이크", "초코", "쿠키",
       "스파게티", "파스타", "피자", "돈까스", "돈가스", "아이스크림", "와플"
@@ -542,6 +655,10 @@
     const ddayBadge = document.getElementById("ddayBadge");
     const snowCanvas = document.getElementById("snowCanvas");
     const snowCtx = snowCanvas.getContext("2d");
+    const tempValueEl = document.getElementById("tempValue");
+    const tempFillEl = document.getElementById("tempFill");
+    const tempMsgEl = document.getElementById("tempMsg");
+    const tempUpBtn = document.getElementById("tempUpBtn");
 
     const isChristmasMode = () => document.body.classList.contains("christmas-mode");
     const isSpecialMenu = menu => SPECIAL_KEYWORDS.some(keyword => menu.includes(keyword));
@@ -557,6 +674,52 @@
       const diffDays = Math.round((xmasUtc - todayUtc) / DAY);
       return diffDays === 0 ? "메리 크리스마스! 🎅" : `크리스마스 D-${diffDays} 🎄`;
     }
+
+    // --- 마음의 온도 (크리스마스 모드 전용) ---
+    let heartTemp = 36.5;
+
+    function getTempMessage(temp) {
+      if (temp >= 100) return "100°C 달성! 사랑이 넘치는 최고의 급식실이에요 🎅🔥";
+      if (temp >= 80) return "포근하고 따뜻한 크리스마스 급식이에요 🎄✨";
+      if (temp >= 60) return "급식실 분위기가 훈훈해지고 있어요 🍲❤️";
+      if (temp >= 45) return "마음이 조금씩 따뜻해지고 있어요 ☕";
+      return "버튼을 눌러 급식에 대한 호감을 표현해 보세요!";
+    }
+
+    function renderHeartTemp(animate = false) {
+      tempValueEl.textContent = `${heartTemp.toFixed(1)}°C`;
+      tempFillEl.style.width = `${Math.min(100, heartTemp)}%`;
+      tempMsgEl.textContent = getTempMessage(heartTemp);
+
+      if (animate) {
+        tempValueEl.classList.remove("bump");
+        void tempValueEl.offsetWidth;
+        tempValueEl.classList.add("bump");
+        setTimeout(() => tempValueEl.classList.remove("bump"), 180);
+      }
+    }
+
+    function loadHeartTemp(day) {
+      let saved = 36.5;
+      try {
+        const raw = localStorage.getItem(TEMP_STORAGE_PREFIX + day);
+        if (raw !== null && !Number.isNaN(Number(raw))) {
+          saved = Math.max(36.5, Number(raw));
+        }
+      } catch (_) {}
+      heartTemp = saved;
+      renderHeartTemp(false);
+    }
+
+    tempUpBtn.addEventListener("click", () => {
+      heartTemp = Math.min(100, Math.round((heartTemp + 1) * 10) / 10);
+      if (currentMeal) {
+        try {
+          localStorage.setItem(TEMP_STORAGE_PREFIX + currentMeal.day, String(heartTemp));
+        } catch (_) {}
+      }
+      renderHeartTemp(true);
+    });
 
     // --- 눈 내리는 효과 ---
     let snowAnimId = null;
@@ -757,11 +920,13 @@
       savedXmas = localStorage.getItem(XMAS_STORAGE_KEY) === "1";
     } catch (_) {}
     setChristmasMode(savedXmas);
+    renderHeartTemp(false);
 
     getMeal().then(async meal => {
       const info = document.getElementById("info");
       if (!meal) { info.textContent = "급식을 찾지 못했습니다."; return; }
       currentMeal = meal;
+      loadHeartTemp(meal.day);
       info.textContent = label(meal.day) + " 좋아하는 메뉴에 하트를 눌러 주세요.";
       hearts = (await callSheet({ date: meal.day })).counts;
       draw(meal.day, meal.menus);
