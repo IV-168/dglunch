@@ -571,7 +571,7 @@
       <div class="content">
         <p id="info">오늘 메뉴를 불러오는 중…</p>
 
-        <!-- 마음의 온도 (크리스마스 모드에서만 표시) -->
+        <!-- 마음의 온도 (크리스마스 모드에서만 표시, 구글 시트에 저장) -->
         <div class="temp-box" aria-label="급식 마음의 온도">
           <div class="temp-top">
             <span class="temp-title">🌡️ 오늘 급식 마음의 온도</span>
@@ -645,7 +645,7 @@
 
     // --- 크리스마스 모드 관련 설정 ---
     const XMAS_STORAGE_KEY = "dugeun_meal_xmas_mode";
-    const TEMP_STORAGE_PREFIX = "dugeun_meal_heart_temp_";
+    const TEMP_MENU_KEY = "마음의 온도";
     const SPECIAL_KEYWORDS = [
       "케이크", "케익", "치킨", "스테이크", "초코", "쿠키",
       "스파게티", "파스타", "피자", "돈까스", "돈가스", "아이스크림", "와플"
@@ -675,8 +675,14 @@
       return diffDays === 0 ? "메리 크리스마스! 🎅" : `크리스마스 D-${diffDays} 🎄`;
     }
 
-    // --- 마음의 온도 (크리스마스 모드 전용) ---
-    let heartTemp = 36.5;
+    // --- 마음의 온도 (크리스마스 모드 전용, 구글 시트 연동) ---
+    let hearts = {};   // 시트에 저장된 메뉴별 하트 수 (마음의 온도 포함)
+    let currentMeal = null;
+
+    function getHeartTemp() {
+      const clicks = hearts[TEMP_MENU_KEY] || 0;
+      return Math.min(100, Math.round((36.5 + clicks) * 10) / 10);
+    }
 
     function getTempMessage(temp) {
       if (temp >= 100) return "100°C 달성! 사랑이 넘치는 최고의 급식실이에요 🎅🔥";
@@ -687,9 +693,10 @@
     }
 
     function renderHeartTemp(animate = false) {
-      tempValueEl.textContent = `${heartTemp.toFixed(1)}°C`;
-      tempFillEl.style.width = `${Math.min(100, heartTemp)}%`;
-      tempMsgEl.textContent = getTempMessage(heartTemp);
+      const temp = getHeartTemp();
+      tempValueEl.textContent = `${temp.toFixed(1)}°C`;
+      tempFillEl.style.width = `${Math.min(100, temp)}%`;
+      tempMsgEl.textContent = getTempMessage(temp);
 
       if (animate) {
         tempValueEl.classList.remove("bump");
@@ -699,26 +706,13 @@
       }
     }
 
-    function loadHeartTemp(day) {
-      let saved = 36.5;
-      try {
-        const raw = localStorage.getItem(TEMP_STORAGE_PREFIX + day);
-        if (raw !== null && !Number.isNaN(Number(raw))) {
-          saved = Math.max(36.5, Number(raw));
-        }
-      } catch (_) {}
-      heartTemp = saved;
-      renderHeartTemp(false);
-    }
-
-    tempUpBtn.addEventListener("click", () => {
-      heartTemp = Math.min(100, Math.round((heartTemp + 1) * 10) / 10);
-      if (currentMeal) {
-        try {
-          localStorage.setItem(TEMP_STORAGE_PREFIX + currentMeal.day, String(heartTemp));
-        } catch (_) {}
-      }
+    tempUpBtn.addEventListener("click", async () => {
+      if (!currentMeal) return;
+      const res = await callSheet({ date: currentMeal.day, menu: TEMP_MENU_KEY });
+      if (!res.ok) return;
+      hearts = Object.keys(res.counts).length ? res.counts : (await callSheet({ date: currentMeal.day })).counts;
       renderHeartTemp(true);
+      draw(currentMeal.day, currentMeal.menus);
     });
 
     // --- 눈 내리는 효과 ---
@@ -850,9 +844,6 @@
     });
 
     // --- 급식 및 하트 렌더링 ---
-    let hearts = {};   // 시트에 저장된 메뉴별 하트 수
-    let currentMeal = null;
-
     function draw(day, menus) {
       const box = document.getElementById("menus");
       box.innerHTML = "";
@@ -883,6 +874,7 @@
           const res = await callSheet({ date: day, menu });
           if (!res.ok) return;
           hearts = Object.keys(res.counts).length ? res.counts : (await callSheet({ date: day })).counts;
+          renderHeartTemp(false);
           draw(day, menus);
         };
 
@@ -926,9 +918,9 @@
       const info = document.getElementById("info");
       if (!meal) { info.textContent = "급식을 찾지 못했습니다."; return; }
       currentMeal = meal;
-      loadHeartTemp(meal.day);
       info.textContent = label(meal.day) + " 좋아하는 메뉴에 하트를 눌러 주세요.";
       hearts = (await callSheet({ date: meal.day })).counts;
+      renderHeartTemp(false);
       draw(meal.day, meal.menus);
     }).catch(() => { document.getElementById("info").textContent = "나이스에 연결하지 못했습니다. 잠시 뒤 새로고침하세요."; });
   </script>
